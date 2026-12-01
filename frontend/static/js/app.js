@@ -1,6 +1,10 @@
 const $ = (id) => document.getElementById(id);
 const session = {source_records: [], analyses: [], methods: []};
-function remember(section, value) { session[section].push(value); }
+function remember(section, value) { session[section].push(value); updateSessionCount(); }
+function updateSessionCount() {
+  const n = session.source_records.length + session.analyses.length;
+  const el = $("session-count"); if (el) el.textContent = n;
+}
 function showResult(target, data) {
   const node = typeof target === "string" ? $(target) : target;
   if (!node) return;
@@ -18,8 +22,8 @@ async function api(url, options = {}) {
 }
 function showError(target, error) { showResult(target, {error: error.message}); }
 async function checkHealth() {
-  try { await api("/api/health"); $("api-status").textContent = "online"; }
-  catch { $("api-status").textContent = "offline"; }
+  try { await api("/api/health"); $("api-status").textContent = "online"; $("api-dot").className = "dot ok"; }
+  catch { $("api-status").textContent = "offline"; $("api-dot").className = "dot bad"; }
 }
 async function searchNCBI(database, term, target) {
   showResult(target, "Searching NCBI…");
@@ -39,7 +43,7 @@ $("global-search").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventD
 $("sequence-form").addEventListener("submit",async e=>{
   e.preventDefault();showResult("sequence-results","Analyzing sequence…");
   try{const data=await api("/api/analyze/sequence",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sequence:$("sequence-input").value,molecule:$("molecule").value})});
-    remember("analyses",{kind:"sequence",input_id:$("sequence-input").value.slice(0,32),result:data,method:"Biopython sequence analysis"});showResult("sequence-results",data);
+    remember("analyses",{kind:"sequence",input_id:$("sequence-input").value.slice(0,32),result:data,method:"Biopython sequence analysis"});showResult("sequence-results",data);updateComposition(data);
   }catch(error){showError("sequence-results",error);}
 });
 $("upload-form").addEventListener("submit",async e=>{
@@ -55,9 +59,6 @@ $("compare-form").addEventListener("submit",async e=>{
     remember("analyses",{kind:"sequence_comparison",result:data,method:"Biopython PairwiseAligner global alignment"});showResult("compare-results",data);
   }catch(error){showError("compare-results",error);}
 });
-document.querySelectorAll(".nav-item").forEach(item=>item.addEventListener("click",()=>{
-  document.querySelectorAll(".nav-item").forEach(nav=>nav.classList.remove("active"));item.classList.add("active");
-}));
 async function loadGenomeFeatures(){
   const accession=$("genome-accession").value.trim();if(!accession)return;
   showResult("genome-feature-summary","Retrieving GenBank annotations…");$("genome-feature-map").replaceChildren();$("genome-feature-list").replaceChildren();
@@ -73,7 +74,7 @@ function drawFeatureMap(data){
   const host=$("genome-feature-map"),width=900,height=130,pad=20,trackY=56,ns="http://www.w3.org/2000/svg";
   const svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox",`0 0 ${width} ${height}`);svg.setAttribute("role","img");svg.setAttribute("aria-label",`Annotated features across ${data.sequence_length} bases`);
   const axis=document.createElementNS(ns,"line");axis.setAttribute("x1",pad);axis.setAttribute("x2",width-pad);axis.setAttribute("y1",trackY);axis.setAttribute("y2",trackY);axis.setAttribute("stroke","#7189a5");axis.setAttribute("stroke-width","2");svg.append(axis);
-  const palette={gene:"#54d6a0",CDS:"#4389ff",rRNA:"#ffb454",tRNA:"#bd91ff",source:"#7e91a8",misc_feature:"#e879a8"};
+  const palette={gene:"#dbe2ef",CDS:"#3f72af",rRNA:"#7ea3d6",tRNA:"#a9c0e2",source:"#6b82a3",misc_feature:"#f9f7f7"};
   (data.features||[]).forEach((f,i)=>{
     const x=pad+(Math.max(1,f.start)-1)/Math.max(1,data.sequence_length)*(width-2*pad);
     const w=Math.max(2,(f.end-f.start+1)/Math.max(1,data.sequence_length)*(width-2*pad));
@@ -125,3 +126,66 @@ $("report-export").addEventListener("click",async()=>{
   }catch(error){showError("report-status",error);}
 });
 checkHealth();
+
+/* ---------- New UI: view router, theme, shortcuts, examples, live composition ---------- */
+const SECTION_VIEW = {
+  overview:"overview", workflows:"overview",
+  "ncbi-search":"search", "ncbi-relationships":"search",
+  "sequence-lab":"sequence", "file-analysis":"sequence", "variant-comparison":"sequence",
+  "genome-explorer":"genome", "structure-explorer":"structure", reports:"reports"
+};
+function showView(view, sectionId) {
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.dataset.view === view));
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.viewLink === view));
+  const target = sectionId && document.getElementById(sectionId);
+  if (target && sectionId !== "overview") target.scrollIntoView({behavior:"smooth", block:"start"});
+  else window.scrollTo({top:0});
+}
+function route() {
+  const id = decodeURIComponent(location.hash.slice(1)) || "overview";
+  showView(SECTION_VIEW[id] || "overview", id);
+}
+window.addEventListener("hashchange", route);
+route();
+
+$("theme-toggle").addEventListener("click", () => {
+  const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("bi-theme", next); } catch {}
+});
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); $("global-search").focus(); $("global-search").select(); }
+});
+
+document.querySelectorAll(".example").forEach(btn => btn.addEventListener("click", () => {
+  const {example, value} = btn.dataset;
+  if (example === "search") { $("global-database").value = "gene"; $("global-search").value = value; $("global-search-button").click(); }
+  else if (example === "genome") { location.hash = "#genome-explorer"; $("genome-accession").value = value; loadGenomeFeatures(); }
+  else if (example === "structure") { location.hash = "#structure-explorer"; $("pdb-id").value = value; loadStructure(); }
+}));
+
+function updateComposition(data) {
+  const comp = data && data.composition; if (!comp) return;
+  const isProtein = /protein/i.test(data.molecule || "");
+  const donut = $("donut"), bars = $("mini-bars"); if (!donut || !bars) return;
+  if (isProtein) {
+    $("donut-gc").textContent = "—"; $("donut-title").textContent = "Protein composition";
+    $("donut-note").textContent = (data.length || 0) + " residues analyzed. Base-composition chart applies to DNA / RNA.";
+    return;
+  }
+  const a = comp.A || 0, t = (comp.T || 0) + (comp.U || 0), g = comp.G || 0, c = comp.C || 0, total = a + t + g + c;
+  if (!total) return;
+  const frac = [a, t, g, c].map(x => x / total * 100);
+  let acc = 0; const stops = frac.map((f, i) => { const s = `var(--seg${i + 1}) ${acc}% ${acc + f}%`; acc += f; return s; });
+  donut.style.background = `conic-gradient(${stops.join(",")})`;
+  $("donut-gc").textContent = (data.gc_percent != null ? Number(data.gc_percent).toFixed(1) : ((g + c) / total * 100).toFixed(1)) + "%";
+  $("donut-title").textContent = (data.molecule || "Sequence") + " · " + (data.length || total).toLocaleString() + " bases";
+  $("donut-note").textContent = "Live from your last analysis. A, T/U, G, C shown in order.";
+  const labels = ["A", "T/U", "G", "C"];
+  bars.replaceChildren();
+  labels.forEach((l, i) => {
+    const s = document.createElement("span"); s.textContent = `${l} ${frac[i].toFixed(1)}%`;
+    const bar = document.createElement("i"), fill = document.createElement("b"); fill.style.width = frac[i] + "%"; bar.append(fill);
+    bars.append(s, bar);
+  });
+}

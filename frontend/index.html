@@ -1,52 +1,201 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="NCBI-powered computational biology workbench">
-<title>NCBI BioIntelligence</title><link rel="stylesheet" href="/static/css/style.css">
+<title>NCBI BioIntelligence</title>
+<link rel="stylesheet" href="/static/css/style.css">
+<script>try{var t=localStorage.getItem("bi-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
-<body><div class="app-shell">
-<aside class="sidebar">
-  <a class="brand" href="#overview"><span class="brand-mark">⌬</span><span><strong>NCBI_BIOINTELLIGENCE</strong><small>Explore · Analyze · Discover</small></span></a>
-  <div class="nav-label">WORKSPACE</div>
-  <a class="nav-item active" href="#overview">◈ <span>Dashboard</span></a>
-  <a class="nav-item" href="#sequence-lab">⌬ <span>Sequence Analysis</span></a>
-  <a class="nav-item" href="#structure-explorer">◇ <span>Structure Explorer</span></a>
-  <a class="nav-item" href="#genome-explorer">▤ <span>Genome Explorer</span></a>
-  <a class="nav-item" href="#variant-comparison">⇄ <span>Variant Comparison</span></a>
-  <a class="nav-item" href="#reports">▧ <span>Reports</span></a>
-  <a class="nav-item" href="#ncbi-search">⌕ <span>NCBI Search</span></a>
-  <a class="nav-item" href="#ncbi-relationships">↔ <span>Record Links</span></a>
-  <a class="nav-item" href="#workflows">✣ <span>Workflows</span></a>
-  <div class="sidebar-footer"><span class="status-dot"></span> API workspace <strong id="api-status">checking</strong><small>Powered by NCBI databases</small></div>
-</aside>
-<main class="main-content">
-<header class="topbar"><div class="global-search"><span>⌕</span><input id="global-search" placeholder="Search NCBI (gene, protein, genome, accession)…" aria-label="Search NCBI"><select id="global-database" aria-label="Database"><option value="gene">Gene</option><option value="nuccore">Nucleotide</option><option value="protein">Protein</option><option value="genome">Genome</option></select><button id="global-search-button">Search</button></div><span class="top-tag">RESEARCH WORKSPACE</span></header>
-<section id="overview" class="welcome-row"><div><span class="eyebrow">GENOMICS · TRANSCRIPTOMICS · PROTEOMICS</span><h1>Explore biological data.<br><em>Connect the layers.</em></h1><p>Your integrated workbench for searching, analyzing, comparing and exploring biological records.</p></div><div class="welcome-art" aria-hidden="true">🧬</div></section>
-<section class="metric-grid">
-<article class="metric-card purple"><span>ANALYSIS ENGINES</span><strong>04</strong><small>DNA · RNA · Protein · Genome</small></article>
-<article class="metric-card teal"><span>DATA ACCESS</span><strong>NCBI</strong><small>Entrez E-utilities</small></article>
-<article class="metric-card amber"><span>INPUT METHODS</span><strong>02</strong><small>Live search · File upload</small></article>
-<article class="metric-card blue"><span>WORKBENCH</span><strong>V1 → V2</strong><small>Building toward connected analysis</small></article>
-</section>
-<div class="dashboard-grid">
-<section id="workflows" class="panel workflow-panel"><div class="section-heading"><div><span class="eyebrow">QUICK START</span><h2>Guided workflows</h2><p>Jump into a common task.</p></div><span class="section-chip">WORKFLOWS</span></div>
-<div class="workflow-grid">
-<a class="workflow-card purple" href="#file-analysis"><span>⇧</span><strong>Analyze<br>FASTA File</strong><small>Upload records</small></a>
-<a class="workflow-card blue" href="#variant-comparison"><span>⇄</span><strong>Compare<br>Sequences</strong><small>Alignment</small></a>
-<a class="workflow-card teal" href="#genome-explorer"><span>▤</span><strong>Explore<br>Genome</strong><small>Annotations</small></a>
-<a class="workflow-card amber" href="#structure-explorer"><span>◇</span><strong>Find a<br>Structure</strong><small>Archive viewer</small></a>
-<a class="workflow-card cyan" href="#reports"><span>▧</span><strong>Generate<br>Report</strong><small>Export results</small></a>
-</div></section>
-<section class="panel stats-panel"><div class="section-heading"><div><span class="eyebrow">SEQUENCE INTELLIGENCE</span><h2>Composition snapshot</h2></div></div><div class="composition-empty"><div class="donut"><span>GC<br><strong>—</strong></span></div><div><strong>Analyze a sequence to populate</strong><p>Base and amino-acid composition charts will use your actual analysis results.</p></div></div><div class="mini-bars"><span>A</span><i></i><span>T/U</span><i></i><span>G</span><i></i><span>C</span><i></i></div></section>
-<section id="ncbi-search" class="panel"><div class="section-heading"><div><span class="eyebrow">01 / DATA RETRIEVAL</span><h2>NCBI record search</h2><p>Search Entrez databases by gene, organism, keyword or accession.</p></div><span class="section-chip">ENTREZ</span></div><form id="search-form" class="control-row"><select id="database" aria-label="NCBI database"><option value="nuccore">Nucleotide</option><option value="protein">Protein</option><option value="gene">Gene</option><option value="genome">Genome</option></select><input id="search-term" placeholder="e.g. BRCA1[Gene Name] AND Homo sapiens[Organism]" required><button type="submit">Search records ↗</button></form><div id="search-results" class="result-area muted">Search results will appear here.</div></section>
-<section id="sequence-lab" class="panel"><div class="section-heading"><div><span class="eyebrow">02 / COMPUTATIONAL ANALYSIS</span><h2>Sequence intelligence</h2><p>Analyze DNA, RNA or protein properties and candidate features.</p></div><span class="section-chip">DNA / RNA / PROTEIN</span></div><form id="sequence-form"><label for="sequence-input">Paste a biological sequence</label><textarea id="sequence-input" rows="5" placeholder="Paste DNA, RNA or amino-acid sequence…" required></textarea><div class="control-row"><select id="molecule"><option value="auto">Auto-detect molecule</option><option value="dna">DNA</option><option value="rna">RNA</option><option value="protein">Protein</option></select><button type="submit">Analyze sequence ↗</button></div></form><div id="sequence-results" class="result-area muted">Computed statistics and sequence features will appear here.</div></section>
-<section id="file-analysis" class="panel"><div class="section-heading"><div><span class="eyebrow">03 / LOCAL DATA</span><h2>Biological file analysis</h2><p>Upload FASTA or GenBank records for local parsing.</p></div><span class="section-chip">FASTA / GENBANK</span></div><form id="upload-form" class="upload-zone"><input id="bio-file" type="file" accept=".fa,.fasta,.fna,.ffn,.faa,.frn,.gb,.gbk,.genbank" required><p>Choose a biological sequence or annotation file.</p><small>Upload limit is configured by the server.</small><button type="submit">Analyze uploaded records ↗</button></form><div id="file-results" class="result-area muted">Uploaded record summaries will appear here.</div></section>
-<section id="variant-comparison" class="panel"><div class="section-heading"><div><span class="eyebrow">04 / COMPARATIVE ANALYSIS</span><h2>Sequence comparison</h2><p>Align two sequences and inspect aligned blocks.</p></div><span class="section-chip">PAIRWISE</span></div><form id="compare-form"><div class="compare-fields"><label>Sequence A<textarea id="sequence-a" rows="4" required placeholder="Reference sequence"></textarea></label><label>Sequence B<textarea id="sequence-b" rows="4" required placeholder="Query sequence"></textarea></label></div><div class="control-row"><select id="compare-molecule"><option value="auto">Auto-detect</option><option value="dna">DNA</option><option value="rna">RNA</option><option value="protein">Protein</option></select><button type="submit">Compare sequences ↗</button></div></form><div id="compare-results" class="result-area muted">Comparison results will appear here.</div></section>
-<section id="genome-explorer" class="panel roadmap-panel"><div class="section-heading"><div><span class="eyebrow">05 / GENOME ANNOTATION</span><h2>Genome feature explorer</h2><p>Retrieve annotated GenBank features and inspect their real coordinates.</p></div><span class="status-pill">LIVE · NCBI</span></div><p>Enter a nucleotide accession to load gene, CDS, RNA and other source-annotated features. Coordinates use 1-based inclusive positions.</p><div class="feature-controls"><input id="genome-accession" placeholder="Accession (e.g. NC_012920.1)" aria-label="GenBank accession"><button id="genome-load">Load features</button></div><div id="genome-feature-summary" class="muted">No genome record loaded.</div><div id="genome-feature-map" class="feature-map" aria-live="polite"></div><div id="genome-feature-list" class="feature-list"></div></section>
-<section id="structure-explorer" class="panel roadmap-panel"><div class="section-heading"><div><span class="eyebrow">06 / MOLECULAR VISUALIZATION</span><h2>3D structure explorer</h2><p>Inspect archived molecular coordinates with the RCSB interactive viewer.</p></div><span class="status-pill">LIVE · RCSB PDB</span></div><p>Load a four-character PDB ID. The viewer supports interactive rotation, zoom and molecular representations through RCSB. Availability depends on archive coverage.</p><div class="feature-controls"><input id="pdb-id" placeholder="PDB ID (e.g. 1CRN)" maxlength="4" aria-label="PDB identifier"><button id="structure-load">Load 3D structure</button></div><div id="structure-info" class="result-area muted">Try a known PDB entry such as 1CRN.</div><div class="structure-actions" id="structure-actions" hidden><a id="structure-coordinate-link" target="_blank" rel="noopener">Download mmCIF coordinates ↗</a><a id="structure-record-link" target="_blank" rel="noopener">Open RCSB record ↗</a></div><iframe id="structure-viewer" title="Interactive RCSB 3D molecular structure viewer" loading="lazy" allow="fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe></section>
-<section id="reports" class="panel roadmap-panel"><div class="section-heading"><div><span class="eyebrow">07 / REPRODUCIBILITY</span><h2>Reports & export</h2><p>Export actual results captured during this session.</p></div><span class="status-pill">LIVE · JSON / CSV</span></div><p>Searches, sequence analyses, genome annotations and relationship lookups are added to the session report with source details where available.</p><div class="feature-controls"><input id="report-title" value="BioIntelligence analysis" aria-label="Report title"><select id="report-format" aria-label="Report format"><option value="json">JSON</option><option value="csv">CSV</option></select><button id="report-export">Download report</button></div><div id="report-status" class="muted">No report exported yet.</div></section>
-<section id="ncbi-relationships" class="panel roadmap-panel"><div class="section-heading"><div><span class="eyebrow">08 / BIOLOGICAL CONTEXT</span><h2>NCBI record relationships</h2><p>Follow database links returned by Entrez ELink.</p></div><span class="status-pill">LIVE · ENTREZ</span></div><p>Search a gene, nucleotide or protein record. The app resolves matching Entrez UIDs and retrieves linked gene, nucleotide, protein and publication records where NCBI provides them.</p><div class="feature-controls"><select id="relationship-database" aria-label="Source database"><option value="gene">Gene</option><option value="nuccore">Nucleotide</option><option value="protein">Protein</option></select><input id="relationship-query" placeholder="Gene symbol, accession or search term" aria-label="Record identifier"><button id="relationship-load">Find linked records</button></div><div id="relationship-results" class="result-area muted">No relationship lookup performed.</div></section>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-dna" viewBox="0 0 24 24"><path d="M5 3c0 6 14 6 14 12s-14 6-14 6"/><path d="M19 3c0 6-14 6-14 12"/><path d="M8 7h8M7 17h8"/></symbol>
+    <symbol id="i-genome" viewBox="0 0 24 24"><path d="M3 12h18"/><rect x="4" y="6" width="6" height="4" rx="1"/><rect x="12" y="14" width="8" height="4" rx="1"/><rect x="14" y="6" width="5" height="4" rx="1"/></symbol>
+    <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+    <symbol id="i-compare" viewBox="0 0 24 24"><path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+    <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8.2 7 10 4-1.8 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <a class="brand" href="#overview" data-view-link="overview">
+    <span class="brand-mark"><svg class="ic"><use href="#i-dna"/></svg></span>
+    <span class="brand-name">BioIntelligence</span>
+  </a>
+  <nav class="tabs" id="tabs" aria-label="Workbench sections">
+    <a class="tab active" href="#overview" data-view-link="overview"><svg class="ic"><use href="#i-home"/></svg><span>Overview</span></a>
+    <a class="tab" href="#ncbi-search" data-view-link="search"><svg class="ic"><use href="#i-search"/></svg><span>Search</span></a>
+    <a class="tab" href="#sequence-lab" data-view-link="sequence"><svg class="ic"><use href="#i-dna"/></svg><span>Sequences</span></a>
+    <a class="tab" href="#genome-explorer" data-view-link="genome"><svg class="ic"><use href="#i-genome"/></svg><span>Genome</span></a>
+    <a class="tab" href="#structure-explorer" data-view-link="structure"><svg class="ic"><use href="#i-cube"/></svg><span>Structure</span></a>
+    <a class="tab" href="#reports" data-view-link="reports"><svg class="ic"><use href="#i-file"/></svg><span>Reports <b class="count" id="session-count">0</b></span></a>
+  </nav>
+  <div class="top-actions">
+    <div class="global-search">
+      <svg class="ic"><use href="#i-search"/></svg>
+      <input id="global-search" placeholder="Search NCBI…" aria-label="Search NCBI">
+      <select id="global-database" aria-label="Database"><option value="gene">Gene</option><option value="nuccore">Nucleotide</option><option value="protein">Protein</option><option value="genome">Genome</option></select>
+      <kbd>Ctrl K</kbd>
+      <button id="global-search-button">Search</button>
+    </div>
+    <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle light / dark theme"><svg class="ic"><use href="#i-theme"/></svg></button>
+  </div>
+</header>
+
+<main class="page">
+
+<!-- ============ OVERVIEW ============ -->
+<div class="view active" data-view="overview">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Genomics · Transcriptomics · Proteomics</span>
+      <h1>Research workbench</h1>
+    </div>
+    <div class="chips">
+      <span class="chip"><i class="dot" id="api-dot"></i>API <strong id="api-status">checking</strong></span>
+      <span class="chip"><i class="dot on"></i>NCBI Entrez</span>
+      <span class="chip"><i class="dot on"></i>RCSB PDB</span>
+    </div>
+  </div>
+
+  <div class="split">
+    <section class="card tall">
+      <div class="card-head"><span class="live-dot"></span><strong>BioIntelligence is ready</strong><span class="muted-right">Research support only</span></div>
+      <div class="card-body">
+        <div class="hello">
+          <span class="eyebrow">Welcome</span>
+          <p>Search NCBI records, analyze DNA / RNA / protein sequences, compare variants, browse annotated genomes and inspect 3D structures. Everything you run is collected into a session report.</p>
+        </div>
+        <div class="stat-row">
+          <div class="stat"><span>Analysis engines</span><strong>4</strong><small>DNA · RNA · Protein · Genome</small></div>
+          <div class="stat"><span>Data access</span><strong>NCBI</strong><small>Entrez E-utilities</small></div>
+          <div class="stat"><span>Inputs</span><strong>2</strong><small>Live search · File upload</small></div>
+        </div>
+        <div class="composition-empty">
+          <div class="donut" id="donut"><span>GC<br><strong id="donut-gc">—</strong></span></div>
+          <div>
+            <strong id="donut-title">Analyze a sequence to populate</strong>
+            <p id="donut-note">Base composition uses your actual analysis results. Nothing is shown until you run one.</p>
+            <div class="mini-bars" id="mini-bars"><span>A</span><i></i><span>T/U</span><i></i><span>G</span><i></i><span>C</span><i></i></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="stack">
+      <section class="card">
+        <div class="card-head"><svg class="ic sm"><use href="#i-bulb"/></svg><strong>Try an example</strong></div>
+        <div class="card-body">
+          <h3>Start with a search</h3>
+          <p class="muted">Tap an example to run it straight away.</p>
+          <div class="examples">
+            <button class="example" data-example="search" data-value="BRCA1[Gene Name] AND Homo sapiens[Organism]">BRCA1 gene search</button>
+            <button class="example" data-example="genome" data-value="NC_012920.1">Human mtDNA genome</button>
+            <button class="example" data-example="structure" data-value="1CRN">Crambin · 1CRN</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="workflows">
+        <div class="card-head"><strong>Quick actions</strong><span class="muted-right">tap to open</span></div>
+        <div class="tiles">
+          <a class="tile t-light" href="#file-analysis"><svg class="ic"><use href="#i-upload"/></svg><strong>Analyze file</strong><small>FASTA / GenBank</small></a>
+          <a class="tile t-blue" href="#variant-comparison"><svg class="ic"><use href="#i-compare"/></svg><strong>Compare</strong><small>Pairwise alignment</small></a>
+          <a class="tile t-white" href="#genome-explorer"><svg class="ic"><use href="#i-genome"/></svg><strong>Genome</strong><small>Feature map</small></a>
+          <a class="tile t-mist" href="#structure-explorer"><svg class="ic"><use href="#i-cube"/></svg><strong>Structure</strong><small>3D viewer</small></a>
+          <a class="tile t-mid" href="#ncbi-relationships"><svg class="ic"><use href="#i-link"/></svg><strong>Links</strong><small>Related records</small></a>
+          <a class="tile t-navy" href="#reports"><svg class="ic"><use href="#i-shield"/></svg><strong>Report</strong><small>JSON / CSV export</small></a>
+        </div>
+      </section>
+    </div>
+  </div>
 </div>
+
+<!-- ============ SEARCH ============ -->
+<div class="view" data-view="search">
+  <div class="page-head"><div><span class="eyebrow">Data retrieval</span><h1>NCBI search</h1></div><div class="chips"><span class="chip">Entrez</span></div></div>
+  <div class="grid-2">
+    <section id="ncbi-search" class="card pad">
+      <div class="section-heading"><div><span class="eyebrow">01 / Records</span><h2>NCBI record search</h2><p>Search Entrez databases by gene, organism, keyword or accession.</p></div></div>
+      <form id="search-form" class="control-row"><select id="database" aria-label="NCBI database"><option value="nuccore">Nucleotide</option><option value="protein">Protein</option><option value="gene">Gene</option><option value="genome">Genome</option></select><input id="search-term" placeholder="e.g. BRCA1[Gene Name] AND Homo sapiens[Organism]" required><button type="submit">Search records</button></form>
+      <div id="search-results" class="result-area muted">Search results will appear here.</div>
+    </section>
+    <section id="ncbi-relationships" class="card pad">
+      <div class="section-heading"><div><span class="eyebrow">02 / Context</span><h2>Record relationships</h2><p>Follow database links returned by Entrez ELink.</p></div><span class="pill">Live · Entrez</span></div>
+      <p class="note">Search a gene, nucleotide or protein record. Linked gene, nucleotide, protein and publication records are returned where NCBI provides them.</p>
+      <div class="feature-controls"><select id="relationship-database" aria-label="Source database"><option value="gene">Gene</option><option value="nuccore">Nucleotide</option><option value="protein">Protein</option></select><input id="relationship-query" placeholder="Gene symbol, accession or search term" aria-label="Record identifier"><button id="relationship-load">Find linked records</button></div>
+      <div id="relationship-results" class="result-area muted">No relationship lookup performed.</div>
+    </section>
+  </div>
+</div>
+
+<!-- ============ SEQUENCES ============ -->
+<div class="view" data-view="sequence">
+  <div class="page-head"><div><span class="eyebrow">Computational analysis</span><h1>Sequence lab</h1></div><div class="chips"><span class="chip">DNA</span><span class="chip">RNA</span><span class="chip">Protein</span></div></div>
+  <div class="grid-2">
+    <section id="sequence-lab" class="card pad">
+      <div class="section-heading"><div><span class="eyebrow">01 / Analyze</span><h2>Sequence intelligence</h2><p>Analyze DNA, RNA or protein properties and candidate features.</p></div></div>
+      <form id="sequence-form"><label for="sequence-input">Paste a biological sequence</label><textarea id="sequence-input" rows="6" placeholder="Paste DNA, RNA or amino-acid sequence…" required></textarea><div class="control-row"><select id="molecule"><option value="auto">Auto-detect molecule</option><option value="dna">DNA</option><option value="rna">RNA</option><option value="protein">Protein</option></select><button type="submit">Analyze sequence</button></div></form>
+      <div id="sequence-results" class="result-area muted">Computed statistics and sequence features will appear here.</div>
+    </section>
+    <section id="file-analysis" class="card pad">
+      <div class="section-heading"><div><span class="eyebrow">02 / Local data</span><h2>File analysis</h2><p>Upload FASTA or GenBank records for local parsing.</p></div></div>
+      <form id="upload-form" class="upload-zone"><svg class="ic lg"><use href="#i-upload"/></svg><input id="bio-file" type="file" accept=".fa,.fasta,.fna,.ffn,.faa,.frn,.gb,.gbk,.genbank" required><p>Choose a biological sequence or annotation file.</p><small>Upload limit is configured by the server.</small><button type="submit">Analyze uploaded records</button></form>
+      <div id="file-results" class="result-area muted">Uploaded record summaries will appear here.</div>
+    </section>
+    <section id="variant-comparison" class="card pad span-all">
+      <div class="section-heading"><div><span class="eyebrow">03 / Comparative</span><h2>Sequence comparison</h2><p>Align two sequences and inspect aligned blocks.</p></div><span class="pill">Pairwise</span></div>
+      <form id="compare-form"><div class="compare-fields"><label>Sequence A<textarea id="sequence-a" rows="4" required placeholder="Reference sequence"></textarea></label><label>Sequence B<textarea id="sequence-b" rows="4" required placeholder="Query sequence"></textarea></label></div><div class="control-row"><select id="compare-molecule"><option value="auto">Auto-detect</option><option value="dna">DNA</option><option value="rna">RNA</option><option value="protein">Protein</option></select><button type="submit">Compare sequences</button></div></form>
+      <div id="compare-results" class="result-area muted">Comparison results will appear here.</div>
+    </section>
+  </div>
+</div>
+
+<!-- ============ GENOME ============ -->
+<div class="view" data-view="genome">
+  <div class="page-head"><div><span class="eyebrow">Genome annotation</span><h1>Genome explorer</h1></div><div class="chips"><span class="chip"><i class="dot on"></i>Live · NCBI</span></div></div>
+  <section id="genome-explorer" class="card pad">
+    <p class="note">Enter a nucleotide accession to load gene, CDS, RNA and other source-annotated features. Coordinates use 1-based inclusive positions.</p>
+    <div class="feature-controls"><input id="genome-accession" placeholder="Accession (e.g. NC_012920.1)" aria-label="GenBank accession"><button id="genome-load">Load features</button></div>
+    <div id="genome-feature-summary" class="result-area muted">No genome record loaded.</div>
+    <div id="genome-feature-map" class="feature-map" aria-live="polite"></div>
+    <div id="genome-feature-list" class="feature-list"></div>
+  </section>
+</div>
+
+<!-- ============ STRUCTURE ============ -->
+<div class="view" data-view="structure">
+  <div class="page-head"><div><span class="eyebrow">Molecular visualization</span><h1>3D structure explorer</h1></div><div class="chips"><span class="chip"><i class="dot on"></i>Live · RCSB PDB</span></div></div>
+  <section id="structure-explorer" class="card pad">
+    <p class="note">Load a four-character PDB ID. The viewer supports interactive rotation, zoom and molecular representations through RCSB. Availability depends on archive coverage.</p>
+    <div class="feature-controls"><input id="pdb-id" placeholder="PDB ID (e.g. 1CRN)" maxlength="4" aria-label="PDB identifier"><button id="structure-load">Load 3D structure</button></div>
+    <div id="structure-info" class="result-area muted">Try a known PDB entry such as 1CRN.</div>
+    <div class="structure-actions" id="structure-actions" hidden><a id="structure-coordinate-link" target="_blank" rel="noopener">Download mmCIF coordinates ↗</a><a id="structure-record-link" target="_blank" rel="noopener">Open RCSB record ↗</a></div>
+    <iframe id="structure-viewer" title="Interactive RCSB 3D molecular structure viewer" loading="lazy" allow="fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  </section>
+</div>
+
+<!-- ============ REPORTS ============ -->
+<div class="view" data-view="reports">
+  <div class="page-head"><div><span class="eyebrow">Reproducibility</span><h1>Reports &amp; export</h1></div><div class="chips"><span class="chip">JSON</span><span class="chip">CSV</span></div></div>
+  <section id="reports" class="card pad">
+    <p class="note">Searches, sequence analyses, genome annotations and relationship lookups are added to the session report with source details where available.</p>
+    <div class="feature-controls"><input id="report-title" value="BioIntelligence analysis" aria-label="Report title"><select id="report-format" aria-label="Report format"><option value="json">JSON</option><option value="csv">CSV</option></select><button id="report-export">Download report</button></div>
+    <div id="report-status" class="result-area muted">No report exported yet.</div>
+  </section>
+</div>
+
 <footer>NCBI BioIntelligence · Research support only · Computed, retrieved and predicted results must remain clearly distinguished.</footer>
-</main></div><script src="/static/js/app.js"></script></body></html>
+</main>
+<script src="/static/js/app.js"></script>
+</body>
+</html>
