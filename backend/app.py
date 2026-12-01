@@ -1,14 +1,21 @@
 """FastAPI application for NCBI BioIntelligence."""
 from pathlib import Path
+from io import StringIO
+import csv
+import json
+from datetime import datetime, timezone
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+from Bio import SeqIO
 from Bio.Align import PairwiseAligner
 from backend.analysis.common import validate_sequence
 from backend.analysis.dna import analyze_dna
 from backend.analysis.rna import analyze_rna
 from backend.analysis.protein import analyze_protein
 from backend.analysis.genome import summarize_genbank_record
+from backend.analysis.features import extract_features
 from backend.config import settings
 from backend.models import SequenceRequest, CompareRequest, NCBISearchRequest
 from backend.ncbi.client import ncbi_client, NCBIError
@@ -44,6 +51,47 @@ async def ncbi_fetch(database: str = Query("nuccore"), identifier: str = Query(.
         return {"database": database, "identifier": identifier, "record": await ncbi_client.fetch(database, identifier, rettype)}
     except NCBIError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+@app.get("/api/genome/features")
+async def genome_features(accession: str = Query(..., min_length=1, max_length=100)):
+    """Fetch a GenBank record and return its source-annotated features."""
+    try:
+        raw = await ncbi_client.fetch("nuccore", accession, "gb")
+        record = SeqIO.read(StringIO(raw), "genbank")
+        result = extract_features(record)
+        result["provenance"] = {"database": "NCBI nuccore", "accession_requested": accession,
+                                "retrieved_at_utc": datetime.now(timezone.utc).isoformat()}
+        return result
+    except NCBIError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    except (ValueError, OSError) as exc:
+        raise HTTPException(status_code=422, detail="Could not parse a single GenBank record for that accession.") from exc
+
+class ReportRequest(BaseModel):
+    title: str = Field(default="BioIntelligence analysis", max_length=200)
+    source_records: list[dict] = Field(default_factory=list, max_length=100)
+    analyses: list[dict] = Field(default_factory=list, max_length=100)
+    methods: list[str] = Field(default_factory=list, max_length=100)
+    format: str = Field(default="json", pattern="^(json|csv)$")
+
+@app.post("/api/reports/export")
+async def export_report(request: ReportRequest):
+    """Export submitted results with generation time and explicit provenance fields."""
+    report = {"title": request.title, "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+              "source_records": request.source_records, "analyses": request.analyses,
+              "methods": request.methods,
+              "notice": "Research aid; validate biological conclusions independently."}
+    if request.format == "json":
+        return Response(json.dumps(report, indent=2), media_type="application/json",
+                        headers={"Content-Disposition": 'attachment; filename="biointelligence-report.json"'})
+    stream = StringIO()
+    writer = csv.DictWriter(stream, fieldnames=["section", "index", "data"])
+    writer.writeheader()
+    for section in ("source_records", "analyses", "methods"):
+        for index, item in enumerate(report[section]):
+            writer.writerow({"section": section, "index": index, "data": json.dumps(item, ensure_ascii=False)})
+    return Response(stream.getvalue(), media_type="text/csv",
+                    headers={"Content-Disposition": 'attachment; filename="biointelligence-report.csv"'})
 
 @app.post("/api/analyze/sequence")
 async def analyze_sequence(request: SequenceRequest):
