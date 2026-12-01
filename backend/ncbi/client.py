@@ -41,4 +41,30 @@ class NCBIClient:
     async def fetch(self, database: str, identifier: str, rettype: str = "fasta") -> str:
         return await self._get("efetch", {"db": database, "id": identifier, "rettype": rettype, "retmode": "text"})
 
+    async def linked_records(self, database: str, uid: str) -> dict[str, Any]:
+        """Return NCBI ELink relationships for one Entrez UID."""
+        allowed = {"gene", "nuccore", "protein"}
+        if database not in allowed:
+            raise ValueError("Relationships are supported for gene, nucleotide and protein records.")
+        text = await self._get("elink", {
+            "dbfrom": database,
+            "db": "nuccore,protein,gene,pubmed",
+            "id": uid,
+            "retmode": "json",
+        })
+        try:
+            payload = json.loads(text)
+            linksets = payload.get("linksets", [])
+            output: dict[str, list[str]] = {}
+            for linkset in linksets:
+                for group in linkset.get("linksetdbs", []) or []:
+                    target = group.get("dbto")
+                    ids = [str(item) for item in group.get("links", [])]
+                    if target and ids:
+                        output.setdefault(target, []).extend(ids)
+            return {"source_database": database, "source_uid": str(uid), "links": output,
+                    "evidence_source": "NCBI Entrez ELink"}
+        except (ValueError, TypeError, AttributeError) as exc:
+            raise NCBIError("NCBI returned an unexpected relationship response.") from exc
+
 ncbi_client = NCBIClient()

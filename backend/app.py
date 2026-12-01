@@ -172,3 +172,25 @@ async def structure_metadata(pdb_id: str):
 @app.get("/api")
 async def api_root():
     return {"message": "NCBI BioIntelligence API", "docs": "/docs", "health": "/api/health"}
+
+
+@app.get("/api/ncbi/relationships")
+async def ncbi_relationships(
+    database: str = Query("gene", pattern="^(gene|nuccore|protein)$"),
+    identifier: str = Query(..., min_length=1, max_length=120),
+):
+    """Resolve a user query to NCBI UIDs, then retrieve source-linked records via ELink."""
+    try:
+        search = await ncbi_client.search(database, identifier, limit=5)
+        records = []
+        for uid in search.get("ids", []):
+            links = await ncbi_client.linked_records(database, str(uid))
+            records.append({"uid": str(uid), "links": links["links"],
+                            "evidence_source": links["evidence_source"]})
+        return {"database": database, "query": identifier, "match_count": search.get("count", 0),
+                "records": records, "link_databases": ["gene", "nuccore", "protein", "pubmed"],
+                "notice": "Links are returned by NCBI Entrez; link availability varies by record and database."}
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except NCBIError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
