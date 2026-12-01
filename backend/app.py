@@ -137,6 +137,38 @@ async def analyze_file(file: UploadFile = File(...)):
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
+
+@app.get("/api/structures/{pdb_id}")
+async def structure_metadata(pdb_id: str):
+    """Return archive metadata and a viewer URL for an existing RCSB PDB entry."""
+    import re
+    import httpx
+    entry = pdb_id.strip().upper()
+    if not re.fullmatch(r"[0-9][A-Z0-9]{3}", entry):
+        raise HTTPException(status_code=422, detail="Enter a valid four-character PDB ID, such as 1CRN.")
+    try:
+        async with httpx.AsyncClient(timeout=15, follow_redirects=True) as client:
+            response = await client.get(f"https://data.rcsb.org/rest/v1/core/entry/{entry}")
+            if response.status_code == 404:
+                raise HTTPException(status_code=404, detail="PDB entry was not found in RCSB.")
+            response.raise_for_status()
+            data = response.json()
+        return {
+            "pdb_id": entry,
+            "title": data.get("struct", {}).get("title", "Untitled structure"),
+            "experimental_method": data.get("exptl", [{}])[0].get("method") if data.get("exptl") else None,
+            "resolution_angstrom": (data.get("rcsb_entry_info") or {}).get("resolution_combined"),
+            "source": "RCSB Protein Data Bank archive",
+            "metadata_url": f"https://www.rcsb.org/structure/{entry}",
+            "viewer_url": f"https://www.rcsb.org/3d-view/{entry}",
+            "coordinates_source": f"https://files.rcsb.org/download/{entry}.cif",
+            "notice": "Archive structure; coordinates and biological assembly interpretation are supplied by RCSB.",
+        }
+    except HTTPException:
+        raise
+    except httpx.HTTPError as exc:
+        raise HTTPException(status_code=502, detail="RCSB structure service is unavailable.") from exc
+
 @app.get("/api")
 async def api_root():
     return {"message": "NCBI BioIntelligence API", "docs": "/docs", "health": "/api/health"}
