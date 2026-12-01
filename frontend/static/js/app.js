@@ -100,3 +100,11 @@ if(reportPanel){
  const out=document.createElement("div");out.className="result-area muted";reportPanel.appendChild(out);
  form.addEventListener("submit",async e=>{e.preventDefault();try{const format=$("report-format").value;const res=await fetch("/api/reports/export",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title:$("report-title").value,format})});if(!res.ok)throw Error("Export failed");const blob=await res.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="biointelligence-report."+format;a.click();URL.revokeObjectURL(url);out.textContent="Report downloaded."}catch(err){out.textContent=err.message}});
 }
+
+const structurePanel=$("structure-explorer");
+if(structurePanel){
+ const form=document.createElement("form");form.className="control-row";form.innerHTML='<input id="pdb-id" placeholder="PDB ID (e.g. 1CRN)" maxlength="4" required><button type="submit">Load 3D structure</button>';structurePanel.appendChild(form);
+ const info=document.createElement("div");info.className="result-area muted";info.textContent="Enter a four-character PDB ID to load an archived structure.";structurePanel.appendChild(info);
+ const viewer=document.createElement("iframe");viewer.title="RCSB molecular structure viewer";viewer.loading="lazy";viewer.style.cssText="width:100%;height:520px;border:0;border-radius:12px;display:none";viewer.allow="fullscreen";structurePanel.appendChild(viewer);
+ form.addEventListener("submit",async e=>{e.preventDefault();showResult(info,"Looking up RCSB entry…");viewer.style.display="none";try{const data=await api("/api/structures/"+encodeURIComponent($("pdb-id").value.trim()));showResult(info,data);viewer.src=data.viewer_url;viewer.style.display="block"}catch(err){showError(info,err)}});
+}
