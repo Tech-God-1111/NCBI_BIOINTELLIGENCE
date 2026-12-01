@@ -87,3 +87,16 @@ document.querySelectorAll(".nav-item").forEach((item) => {
   });
 });
 checkHealth();
+
+const genomePanel = $("genome-explorer");
+if (genomePanel) {
+ const form=document.createElement("form"); form.className="control-row"; form.innerHTML='<input id="genome-accession" placeholder="GenBank accession" required><button type="submit">Load annotated features</button>'; genomePanel.appendChild(form);
+ const out=document.createElement("div"); out.id="genome-feature-results"; out.className="result-area muted"; genomePanel.appendChild(out);
+ form.addEventListener("submit",async e=>{e.preventDefault();showResult(out,"Retrieving annotations…");try{showResult(out,await api("/api/genome/features?accession="+encodeURIComponent($("genome-accession").value.trim())))}catch(err){showError(out,err)}});
+}
+const reportPanel=$("reports");
+if(reportPanel){
+ const form=document.createElement("form");form.className="control-row";form.innerHTML='<input id="report-title" value="BioIntelligence analysis"><select id="report-format"><option value="json">JSON</option><option value="csv">CSV</option></select><button type="submit">Download report</button>';reportPanel.appendChild(form);
+ const out=document.createElement("div");out.className="result-area muted";reportPanel.appendChild(out);
+ form.addEventListener("submit",async e=>{e.preventDefault();try{const format=$("report-format").value;const res=await fetch("/api/reports/export",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title:$("report-title").value,format})});if(!res.ok)throw Error("Export failed");const blob=await res.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="biointelligence-report."+format;a.click();URL.revokeObjectURL(url);out.textContent="Report downloaded."}catch(err){out.textContent=err.message}});
+}
